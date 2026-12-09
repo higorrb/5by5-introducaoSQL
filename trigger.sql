@@ -1,0 +1,93 @@
+--CRIANDO TRIGGER
+Create trigger Teste_Trigger2 --nome da trigger que criou
+on Aluno --Nome da tabela
+after insert --depois de inserir na tabela
+as
+begin
+	print('funciona!') --mostra no terminal
+end
+go
+
+--trigger calcular media
+alter trigger trg_inserir_disciplina_matricula
+on disciplina_matricula
+after insert
+as
+begin
+	declare
+		@nota1 numeric(3,1),
+		@nota2 numeric(3,1),
+		@notasub numeric(3,1),
+		@media numeric(3,1)
+
+	select @nota1 = i.nota1, @nota2=i.nota2, @notasub = i.NotaSub
+	from inserted i
+
+	if(@notasub is not null)
+	begin
+		if(@nota1 < @nota2 and @notasub > @nota1)
+		begin
+			update dm
+			set dm.media_final = (@notasub + @nota2)/2.0
+			from disciplina_matricula dm
+			join inserted i on dm.id = i.id
+		end
+
+		else if(@nota2 < @nota1 and @notasub > @nota2)
+		begin
+			update dm
+			set dm.media_final = (@notasub + @nota1)/2.0
+			from disciplina_matricula dm
+			join inserted i on dm.id = i.id
+		end
+	end
+
+	else
+	begin
+		update dm
+			set dm.media_final = (@nota1 + @nota2)/2.0
+			from disciplina_matricula dm
+			join inserted i on dm.id = i.id
+	end
+
+
+	select @media = i.media_final
+	from inserted i
+
+	if(@media < 5)
+	begin
+		update dm
+			set dm.Situacao = 'Reprovado'
+			from disciplina_matricula dm
+			join inserted i on dm.id = i.id
+	end
+	
+	else if(@media < 7)
+	begin
+		update dm
+			set dm.Situacao = 'Recuperacao'
+			from disciplina_matricula dm
+			join inserted i on dm.id = i.id
+	end
+
+	
+end
+
+
+--TESTANDO ALUNO
+delete from Aluno
+where nome = 'ana'
+
+insert into Aluno
+values('04723030','Ana','55577733322')
+
+select * from aluno;
+
+--TESTANDO DISCIPLINA ALUNO
+select * from Disciplina_matricula;
+
+delete from disciplina_matricula
+where id = 22;
+
+insert into disciplina_matricula(codigo_matricula, sigla_disciplina, nota1, nota2, notasub, faltas)
+values('19102','BD1',3, 7, 3, 3)

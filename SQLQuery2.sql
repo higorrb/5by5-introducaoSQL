@@ -80,7 +80,7 @@ values('19100','ING',6, 7, 8, (8+7)/2, 2,'Aprovado');
 SELECT m.Codigo, a.ra, a.Nome, m.Ano, m.semestre
 from Aluno a join Matricula m on a.ra = m.RA;
 
-SELECT 
+SELECT
 a.ra, 
 a.Nome, 
 a.CPF, 
