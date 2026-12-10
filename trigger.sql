@@ -11,18 +11,18 @@ go
 --trigger calcular media
 create or alter trigger trg_inserir_disciplina_matricula
 on disciplina_matricula
-after insert
+after insert, update
 as
 begin
 	declare
 		@nota1 numeric(3,1),
 		@nota2 numeric(3,1),
 		@notasub numeric(3,1),
-		@media numeric(3,1)
+		@media numeric(3,1) 
 	
 
-	select @nota1 = i.nota1, @nota2=i.nota2, @notasub = i.NotaSub
-	from inserted i
+	select @nota1 = nota1, @nota2 = nota2, @notasub = NotaSub
+	from inserted
 	
 	if(@nota1 is not null or @nota2 is not null)
 	begin
@@ -88,15 +88,15 @@ values('04723030','Ana','55577733322')
 
 select * from aluno;
 
---TESTANDO DISCIPLINA ALUNO
+--TESTANDO DISCIPLINA MATRICULA
 select * from Disciplina_matricula;
 
 delete from disciplina_matricula
-where id = 32;
+where codigo_matricula = '19102' and sigla_disciplina = 'BD1';
 
-insert into disciplina_matricula(codigo_matricula, sigla_disciplina, nota1, nota2, notasub)
-values('19102','BD1', 5, 5, 5)
+insert into disciplina_matricula(codigo_matricula, sigla_disciplina)
+values('19102','BD1')
 
 update disciplina_matricula
-set notasub = 5
-where id = 26;
+set notasub = 9
+where codigo_matricula = '19102' and sigla_disciplina = 'BD1';
