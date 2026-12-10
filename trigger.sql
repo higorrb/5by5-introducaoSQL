@@ -9,7 +9,7 @@ end
 go
 
 --trigger calcular media
-alter trigger trg_inserir_disciplina_matricula
+create or alter trigger trg_inserir_disciplina_matricula
 on disciplina_matricula
 after insert
 as
@@ -19,59 +19,64 @@ begin
 		@nota2 numeric(3,1),
 		@notasub numeric(3,1),
 		@media numeric(3,1)
+	
 
 	select @nota1 = i.nota1, @nota2=i.nota2, @notasub = i.NotaSub
 	from inserted i
-
-	if(@notasub is not null)
+	
+	if(@nota1 is not null or @nota2 is not null)
 	begin
-		if(@nota1 < @nota2 and @notasub > @nota1)
+		if(@notasub is not null)
 		begin
-			update dm
-			set dm.media_final = (@notasub + @nota2)/2.0
-			from disciplina_matricula dm
-			join inserted i on dm.id = i.id
+			if(@nota1 <= @nota2 and @notasub >= @nota1)
+			begin
+				update dm
+				set dm.media_final = (@notasub + @nota2)/2.0
+				from disciplina_matricula dm
+				join inserted i on dm.id = i.id
+			end
+
+			else if(@nota2 <= @nota1 and @notasub >= @nota2)
+			begin
+				update dm
+				set dm.media_final = (@notasub + @nota1)/2.0
+				from disciplina_matricula dm
+				join inserted i on dm.id = i.id
+			end
 		end
 
-		else if(@nota2 < @nota1 and @notasub > @nota2)
+		else
 		begin
 			update dm
-			set dm.media_final = (@notasub + @nota1)/2.0
-			from disciplina_matricula dm
-			join inserted i on dm.id = i.id
-		end
-	end
-
-	else
-	begin
-		update dm
 			set dm.media_final = (@nota1 + @nota2)/2.0
 			from disciplina_matricula dm
 			join inserted i on dm.id = i.id
-	end
+		end
 
+		select @media = dm.media_final
+		from disciplina_matricula dm
+		join inserted i on dm.id = i.id;
 
-	select @media = i.media_final
-	from inserted i
-
-	if(@media < 5)
-	begin
-		update dm
-			set dm.Situacao = 'Reprovado'
-			from disciplina_matricula dm
-			join inserted i on dm.id = i.id
-	end
+		if(@media < 5)
+		begin
+			update dm
+				set dm.Situacao = 'Reprovado'
+				from disciplina_matricula dm
+				join inserted i on dm.id = i.id
+		end
 	
-	else if(@media < 7)
-	begin
-		update dm
-			set dm.Situacao = 'Recuperacao'
-			from disciplina_matricula dm
-			join inserted i on dm.id = i.id
+		else if(@media < 7)
+		begin
+			update dm
+				set dm.Situacao = 'Recuperacao'
+				from disciplina_matricula dm
+				join inserted i on dm.id = i.id
+		end
 	end
-
 	
 end
+
+
 
 
 --TESTANDO ALUNO
@@ -87,7 +92,11 @@ select * from aluno;
 select * from Disciplina_matricula;
 
 delete from disciplina_matricula
-where id = 22;
+where id = 32;
 
-insert into disciplina_matricula(codigo_matricula, sigla_disciplina, nota1, nota2, notasub, faltas)
-values('19102','BD1',3, 7, 3, 3)
+insert into disciplina_matricula(codigo_matricula, sigla_disciplina, nota1, nota2, notasub)
+values('19102','BD1', 5, 5, 5)
+
+update disciplina_matricula
+set notasub = 5
+where id = 26;
