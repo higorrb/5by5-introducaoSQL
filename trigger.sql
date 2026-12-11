@@ -98,5 +98,5 @@ insert into disciplina_matricula(codigo_matricula, sigla_disciplina)
 values('19102','BD1')
 
 update disciplina_matricula
-set notasub = 9
+set notasub = 4
 where codigo_matricula = '19102' and sigla_disciplina = 'BD1';
