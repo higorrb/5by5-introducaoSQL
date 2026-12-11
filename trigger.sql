@@ -1,5 +1,5 @@
 --CRIANDO TRIGGER
-Create trigger Teste_Trigger2 --nome da trigger que criou
+Create or alter trigger Teste_Trigger2 --nome da trigger que criou
 on Aluno --Nome da tabela
 after insert --depois de inserir na tabela
 as
@@ -60,7 +60,7 @@ begin
 		if(@media < 5)
 		begin
 			update dm
-				set dm.Situacao = 'Reprovado'
+				set dm.Situacao = 'Reprovado por Nota'
 				from disciplina_matricula dm
 				join inserted i on dm.id = i.id
 		end

@@ -52,7 +52,7 @@ GO
 --TESTANDO O PROCEDURE
 EXEC Encerrar_matricula
     @pAno = 2026,
-    @pSemestre = 1;
+    @pSemestre = 2;
 go
 
 
@@ -69,6 +69,7 @@ SELECT
     dm.Notasub,
     dm.media_final,
     d.Carga_horaria,
+    d.Carga_horaria - dm.faltas as Presenca,
     dm.faltas,
     dm.Situacao,
     m.Status AS Status_Matricula
